@@ -1,0 +1,43 @@
+
+name: build-apk
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Compilar APK
+        run: |
+          if [ -f build.gradle.kts ]; then
+            cd .
+          elif [ -f ClashAIMobile/build.gradle.kts ]; then
+            cd ClashAIMobile
+          else
+            echo "Projeto Android não encontrado"
+            exit 1
+          fi
+          gradle --no-daemon testDebugUnitTest assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: clash-ai-mobile-debug
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
