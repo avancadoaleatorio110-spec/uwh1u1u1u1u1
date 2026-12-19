@@ -13,31 +13,26 @@ jobs:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
+      - name: Extrair ZIP
+        run: unzip -q ClashAIMobile.zip
+
       - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Instalar Gradle
+      - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
       - name: Compilar APK
-        run: |
-          if [ -f build.gradle.kts ]; then
-            cd .
-          elif [ -f ClashAIMobile/build.gradle.kts ]; then
-            cd ClashAIMobile
-          else
-            echo "Projeto Android não encontrado"
-            exit 1
-          fi
-          gradle --no-daemon testDebugUnitTest assembleDebug
+        working-directory: ClashAIMobile
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
 
-      - name: Disponibilizar APK
+      - name: Salvar APK
         uses: actions/upload-artifact@v4
         with:
-          name: clash-ai-mobile-debug
-          path: "**/app/build/outputs/apk/debug/app-debug.apk"
+          name: Clash-AI-APK
+          path: ClashAIMobile/app/build/outputs/apk/debug/app-debug.apk
